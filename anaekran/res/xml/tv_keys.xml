@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tuş süzme (kumanda tuşları) + RAM boşaltırken Ayarlar'daki "Zorla durdur"a basmak için pencere içeriği.
+     Olay türü yok: içerik yalnızca RAM boşaltma sırasında, istenince okunur. -->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagRequestFilterKeyEvents"
+    android:canRequestFilterKeyEvents="true"
+    android:canRetrieveWindowContent="true"
+    android:notificationTimeout="0"
+    android:description="@string/tv_keys_desc" />

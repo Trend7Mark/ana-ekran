@@ -1,0 +1,77 @@
+﻿ANA EKRAN — TV KUTUSU KURULUM PAKETİ
+Android 9 ve üstü Google TV / Android TV kutuları içindir.
+Uygulama Skyworth 4K Google TV Box'ta kullanılıyor. Başka markalarda denenmedi; betik cihazın
+Android TV olup olmadığına bakar, değilse hiçbir şeyi değiştirmez.
+
+İÇİNDEKİLER
+  AnaEkran.apk   Ana ekran uygulaması
+  KUR.bat        Çift tıklayınca adım adım kurar
+  GERI-AL.bat    Kurulumu geri alır
+  kurulum.ps1    İkisinin kullandığı betik
+
+KURULUM (Windows bilgisayarla, yaklaşık 5 dakika)
+  Önce zip dosyasını bir klasöre çıkar: sağ tıkla, "Tümünü ayıkla".
+  Kutuda:
+  1. Ayarlar > Sistem > Hakkında > "Android TV OS derlemesi"ne 7 kez bas.
+  2. Ayarlar > Sistem > Geliştirici seçenekleri > "USB hata ayıklama"yı
+     (varsa "Ağ üzerinden hata ayıklama"yı da) aç.
+  3. Ayarlar > Ağ ve internet > bağlı ağ: IP adresini not al.
+  Bilgisayarda (aynı ağda):
+  4. KUR.bat'a çift tıkla, IP'yi yaz. Google'ın bağlantı aracı (platform-tools, 8 MB) yoksa
+     indirmek için izin ister; E deyince bu klasöre indirir.
+  5. TV'de izin penceresi çıkarsa "Her zaman izin ver" + Tamam.
+     Bazı yeni kutular kod ister: Geliştirici seçenekleri > "Kablosuz hata ayıklama" >
+     "Cihazı eşleme koduyla eşle". Betik kodu nereye yazacağını söyler.
+  6. Yapılacaklar listelenir; E deyince kurulur. TV'de adını ve şehrini seç.
+  Kurulum bitince geliştirici seçeneklerinden hata ayıklamayı kapatabilirsin.
+  Menü adları kutunun markasına göre biraz değişebilir.
+
+BETİK NE YAPAR
+  - Uygulamayı kurar, varsayılan ana ekran yapar ve gereken izinleri verir.
+  - Ana Ekran'ın kendi ekran koruyucusunu açar: 10 dakika dokunulmazsa çıkar, ekran kapanmaz.
+    Ana Ekran > Ayarlar > Ekran koruyucu'dan değişir.
+  - Hiçbir uygulamayı silmez.
+  - Sorar, varsayılan cevap "hayır": Google TV ana ekranını kapatmak ve gereksiz sistem
+    paketlerini kapatmak. İkisi de silmek değildir, GERI-AL.bat ile geri açılır.
+  - Sorar, varsayılan cevap "hayır": hızlandırma ve gizlilik ayarları (kısa animasyonlar; TV+,
+    D-Smart GO, Prime Video ve OTTplay kuruluysa arka planda çalışmaz; konum ve sürekli
+    Wi-Fi/Bluetooth taraması kapanır). GERI-AL.bat eski hâline döndürür.
+  - Sorar, varsayılan cevap "hayır": reklam engelleme (aşağıda).
+
+REKLAM ENGELLEME
+  Kutunun "Özel DNS" ayarını AdGuard'ın ücretsiz hizmetine (dns.adguard-dns.com) çevirir. Modemde
+  bir şey yapmak gerekmez, evdeki diğer cihazlar etkilenmez.
+  - Uygulamalardaki reklam ve izleme adreslerinin bir kısmını keser. YouTube'un video reklamlarını
+    ve kanalların yayın içindeki reklamlarını kesmez.
+  - Kutunun açtığı adreslerin adları AdGuard'a sorulur.
+  - Açılınca internet denenir; çalışmazsa kendiliğinden geri alınır.
+  - Bilinen risk: bu yöntem denenen bir kutuda, uzun uykudan sonra internetin birkaç dakika geç
+    gelmesine yol açmış olabilir. Senin kutunda olursa kapat.
+  - Sonradan internet takılırsa ya da bir uygulama açılmazsa KUR.bat'ı yeniden çalıştırıp bu soruya
+    H de: kapanır. Kutu bilgisayardan görünmüyorsa: Ayarlar > Ağ ve internet > Özel DNS > Otomatik
+    (bu menü her kutuda olmayabilir). Bu yüzden ilk günlerde hata ayıklamayı açık bırak.
+
+İZİNLER NEDEN GEREKLİ
+  Bildirim erişimi       YouTube ve Prime Video'da son izleneni "Devam et"te göstermek
+  Erişilebilirlik        Kumandanın uygulama tuşlarını yönlendirmek
+  Sistem ayarları        Ekran koruyucu süresini ayarlamak
+  Kullanım bilgisi       Bellek ve sıcaklık bilgisini göstermek
+  TV listeleri           Diğer uygulamalarda yarım kalanları "Devam et"te göstermek
+  Uygulama yükleme       Yeni sürümü kutunun üstünden kurmak (kutu yine de her seferinde sorar)
+
+BİLMEKTE YARAR VAR
+  - "Şu an TV'de" kanal sırası yalnızca TV+ uygulaması kuruluysa görünür; izlemek için TV+ üyeliği gerekir.
+  - Hava durumu Türkiye'deki 81 il içindir.
+
+SORUN OLURSA
+  Bu klasördeki "ana-ekran-rapor.txt" dosyasını paketi veren kişiye gönder. İçinde kutunun modeli,
+  Android sürümü ve kurulum adımları vardır; adın, izlediklerin ve IP adresin yazılmaz.
+
+GERİ ALMA
+  GERI-AL.bat'a çift tıkla. Kurulumu yaptığın bilgisayarda ve aynı klasörde çalıştır:
+  eski ayarların kaydı (geri-al-....json) o klasördedir, silme.
+
+KUMANDA TUŞLARI
+  YouTube, Netflix gibi tuşlar ve TV tuşu, siz seçmedikçe kutunun kendi işini yapar.
+  Değiştirmek için: Ana Ekran > Ayarlar > Kumanda.
+  (Skyworth "4K Google TV Box" modelinde tuşlar kendi uygulamalarına hazır gelir.)

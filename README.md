@@ -1,0 +1,101 @@
+# Ana Ekran
+
+Google TV ve Android TV kutuları için Türkçe, sade bir ana ekran. Reklam ve öneri şeridi yok.
+
+> **Deneme sürümü.** Yalnızca Skyworth 4K Google TV Box'ta kullanılıyor. Başka markalarda henüz denenmedi.
+
+![Şehir seçimi](resimler/ilk-acilis-sehir.png)
+
+## Neler var?
+
+- **Devam et:** YouTube ve Prime Video'da son izlediklerin; destekleyen öbür uygulamalarda yarım kalanlar.
+- **Şu an TV'de:** kanallar ve yayın akışı. TV+ uygulaması kuruluysa görünür, izlemek için TV+ üyeliği gerekir.
+- **Hava durumu:** 81 il için, uyarılarla birlikte.
+- **Ekran koruyucu:** hava manzarası, gece saati ya da son izlenen.
+- **Kumanda tuşları:** YouTube, Netflix gibi tuşlara istediğin uygulamayı atama.
+- **Çocuk kilidi**, uyku zamanlayıcısı, bağlantı durumu ve temalar.
+
+## Neler gerekli?
+
+- Android 9 ya da üstü bir **Google TV / Android TV** kutusu
+- Aynı ağa bağlı bir **Windows bilgisayar** (yalnızca kurulum için)
+- Yaklaşık 10 dakika
+
+Telefon, tablet ve Android TV olmayan kutularda kurulum kendiliğinden durur, hiçbir şeyi değiştirmez.
+
+## Kurulum
+
+### 1. Paketi indir
+
+[Sürümler](../../releases) sayfasından `AnaEkran-Kurulum.zip` dosyasını indir. Sağ tıkla, **Tümünü ayıkla** de.
+Sayfa boşsa henüz sürüm yayımlanmamıştır.
+
+### 2. Kutuyu hazırla
+
+1. **Ayarlar > Sistem > Hakkında** sayfasında **Android TV OS derlemesi** satırına 7 kez bas.
+2. **Ayarlar > Sistem > Geliştirici seçenekleri** içinde **USB hata ayıklama**yı aç. Varsa **Ağ üzerinden hata ayıklama**yı da aç.
+3. **Ayarlar > Ağ ve internet** içinde bağlı ağı seç, IP adresini not al (örnek: 192.168.1.50).
+
+Menü adları kutunun markasına göre biraz değişebilir.
+
+### 3. Bilgisayardan kur
+
+1. Ayıkladığın klasörde **KUR.bat**'a çift tıkla, IP adresini yaz.
+2. Google'ın bağlantı aracı yoksa indirmek için izin ister, **E** de.
+3. TV'de izin penceresi çıkarsa **Her zaman izin ver**'i işaretle, **Tamam** de.
+4. Soruları yanıtla. Önce yapılacaklar listelenir; sen onaylamadan hiçbir şey değişmez.
+
+| Soru | Ne yapar? | Kararsızsan |
+|---|---|---|
+| Google TV ana ekranı kapatılsın mı? | Eski ana ekranı ve reklam şeritlerini kapatır. Silmez. | H. Ev tuşu eski ekranı açarsa yeniden çalıştırıp E de |
+| Gereksiz sistem paketleri kapatılsın mı? | TV'de işe yaramayan birkaç sistem parçasını kapatır. Silmez. | H |
+| Hızlandırma ve gizlilik ayarları? | Animasyonları kısaltır; bazı yayın uygulamalarının arka planda çalışmasını, konumu ve sürekli taramayı kapatır. | H |
+| Reklam engelleme? | Kutunun DNS'ini AdGuard yapar. Modeme dokunmaz. | H |
+
+### 4. TV'de bitir
+
+Adını yaz, şehrini seç. Hepsi bu. Sonra kutudan hata ayıklamayı kapatabilirsin.
+
+![Ad sorusu](resimler/ilk-acilis-ad.png)
+
+## Reklam engelleme hakkında
+
+- Uygulamalardaki reklamların bir kısmını keser. **YouTube'un video reklamlarını ve kanalların yayın içi reklamlarını kesmez.**
+- Kutunun açtığı adreslerin adları AdGuard'a sorulur.
+- Bazı kutularda uzun uykudan sonra internetin geç gelmesine yol açabilir. Olursa KUR.bat'ı yeniden çalıştırıp bu soruya **H** de.
+
+## Sorun olursa
+
+| Sorun | Çözüm |
+|---|---|
+| Kutuya bağlanılamadı | Kutu açık mı, bilgisayarla aynı ağda mı, IP doğru mu? Misafir ağı çalışmaz. |
+| Eşleştirme kodu istiyor | Geliştirici seçenekleri > **Kablosuz hata ayıklama** > **Cihazı eşleme koduyla eşle**. Betik kodu nereye yazacağını söyler. |
+| Ev tuşu eski ekranı açıyor | KUR.bat'ı yeniden çalıştır, ilk soruya **E** de. |
+| Reklam engellemeden sonra internet yok | KUR.bat'ı yeniden çalıştır, o soruya **H** de. Ya da kutuda **Ayarlar > Ağ ve internet > Özel DNS > Otomatik**. |
+
+Çözülmezse [sorun bildir](../../issues). Paket klasöründeki `ana-ekran-rapor.txt` işe yarar: kutunun modeli, Android sürümü ve kurulum
+adımları vardır; adın, izlediklerin ve IP adresin yazılmaz. **Herkese açık bir sayfaya koyacağın için önce sen de oku.**
+
+## Geri alma
+
+**GERI-AL.bat**'a çift tıkla. Kurulumu yaptığın bilgisayarda ve aynı klasörde çalıştır; eski ayarların kaydı oradadır.
+Eski ana ekran ve ayarlar geri gelir, Ana Ekran kaldırılır.
+
+## Gizlilik
+
+- Hesap açtırmaz. Reklam ve kullanım takibi yoktur.
+- Adın ve izleme kayıtların kutuda kalır.
+- Şu bilgileri internetten alır: hava durumu (Meteoroloji, olmazsa Open-Meteo), yayın akışı (TV+), video kapakları (YouTube). Bu siteler
+  her internet isteğinde olduğu gibi evinin IP adresini görür.
+- İstediği izinlerin nedeni `kurulum-paketi/BENIOKU.txt` dosyasında yazar.
+
+## Kaynaktan derleme
+
+Gradle kullanılmaz. Windows'ta JDK 17, Android SDK platform 34 ve build-tools 36.0.0 gerekir.
+Kendi imza anahtarını `anaekran/anaekran.keystore` olarak koy ve şifresini `ANAEKRAN_SIFRE` ortam değişkenine yaz, sonra
+`anaekran/build.ps1` betiğini çalıştır. Başka anahtarla imzalanan uygulama, buradaki sürümün üstüne kurulamaz.
+
+## Bilgi
+
+Kişisel bir projedir. Adı geçen kanal ve uygulamalarla, Meteoroloji Genel Müdürlüğü'yle ve Google'la bağlantısı yoktur.
+Adlar ve logolar sahiplerine aittir.

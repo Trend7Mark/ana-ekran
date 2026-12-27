@@ -1,0 +1,9 @@
+# İmza anahtarı ve derleme çıktıları depoya girmez
+*.keystore
+*.jks
+*.apk
+*.idsig
+*.zip
+kurulum-paketi/geri-al-*.json
+kurulum-paketi/ana-ekran-rapor.txt
+kurulum-paketi/platform-tools*
