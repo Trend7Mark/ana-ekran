@@ -99,3 +99,8 @@ Kendi imza anahtarını `anaekran/anaekran.keystore` olarak koy ve şifresini `A
 
 Kişisel bir projedir. Adı geçen kanal ve uygulamalarla, Meteoroloji Genel Müdürlüğü'yle ve Google'la bağlantısı yoktur.
 Adlar ve logolar sahiplerine aittir.
+
+## Lisans
+
+Kod [MIT lisansıyla](LICENSE.txt) paylaşılır: kullanabilir, değiştirebilir ve dağıtabilirsin; garanti verilmez.
+Kanal ve uygulama logoları ile adları bu lisansın dışındadır, sahiplerine aittir.
