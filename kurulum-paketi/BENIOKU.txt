@@ -31,11 +31,15 @@ BETİK NE YAPAR
   - Ana Ekran'ın kendi ekran koruyucusunu açar: 10 dakika dokunulmazsa çıkar, ekran kapanmaz.
     Ana Ekran > Ayarlar > Ekran koruyucu'dan değişir.
   - Hiçbir uygulamayı silmez.
-  - Sorar, varsayılan cevap "hayır": Google TV ana ekranını kapatmak ve gereksiz sistem
-    paketlerini kapatmak. İkisi de silmek değildir, GERI-AL.bat ile geri açılır.
-  - Sorar, varsayılan cevap "hayır": hızlandırma ve gizlilik ayarları (kısa animasyonlar; TV+,
-    D-Smart GO, Prime Video ve OTTplay kuruluysa arka planda çalışmaz; konum ve sürekli
-    Wi-Fi/Bluetooth taraması kapanır). GERI-AL.bat eski hâline döndürür.
+  - Nasıl kurulacağını sorar:
+      1 Önerilen (Enter): Google TV ana ekranını ve gereksiz sistem paketlerini kapatır, hızlandırma
+        ve gizlilik ayarlarını yapar, kutu kapanınca TV'yi de kapatır (destekleyen TV'lerde).
+      2 Yalnızca ana ekran: bunların hiçbirini yapmaz.
+      3 Kendim seçeyim: her birini tek tek sorar.
+    Kapatmak silmek değildir, GERI-AL.bat ile geri açılır.
+  - Hızlandırma ve gizlilik: kısa animasyonlar; TV+, D-Smart GO, Prime Video ve OTTplay kuruluysa
+    arka planda çalışmaz; konum ve sürekli Wi-Fi/Bluetooth taraması kapanır.
+  - Önce yapılacakları listeler; sen E demeden hiçbir şey değişmez.
   - Sorar, varsayılan cevap "hayır": reklam engelleme (aşağıda).
 
 REKLAM ENGELLEME

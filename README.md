@@ -45,12 +45,25 @@ Menü adları kutunun markasına göre biraz değişebilir.
 3. TV'de izin penceresi çıkarsa **Her zaman izin ver**'i işaretle, **Tamam** de.
 4. Soruları yanıtla. Önce yapılacaklar listelenir; sen onaylamadan hiçbir şey değişmez.
 
-| Soru | Ne yapar? | Kararsızsan |
-|---|---|---|
-| Google TV ana ekranı kapatılsın mı? | Eski ana ekranı ve reklam şeritlerini kapatır. Silmez. | H. Ev tuşu eski ekranı açarsa yeniden çalıştırıp E de |
-| Gereksiz sistem paketleri kapatılsın mı? | TV'de işe yaramayan birkaç sistem parçasını kapatır. Silmez. | H |
-| Hızlandırma ve gizlilik ayarları? | Animasyonları kısaltır; bazı yayın uygulamalarının arka planda çalışmasını, konumu ve sürekli taramayı kapatır. | H |
-| Reklam engelleme? | Kutunun DNS'ini AdGuard yapar. Modeme dokunmaz. | H |
+**Nasıl kurulsun?**
+
+| Seçenek | Ne yapar? |
+|---|---|
+| **1. Önerilen** (Enter) | Ana Ekran'ı kurar ve aşağıdaki dört ayarı da yapar |
+| **2. Yalnızca ana ekran** | Kutunun öbür ayarlarına dokunmaz |
+| **3. Kendim seçeyim** | Dört ayarı tek tek sorar |
+
+Önerilen kurulumdaki ayarlar:
+
+- **Google TV ana ekranı kapanır**, reklam ve öneri şeritleri onunla gider.
+- **Gereksiz sistem paketleri kapanır.** Kutunda olmayanlar atlanır.
+- **Hızlandırma ve gizlilik:** animasyonlar kısalır; bazı yayın uygulamalarının arka planda çalışması, konum ve sürekli
+  Wi-Fi/Bluetooth taraması kapanır.
+- **Kutu kapanınca TV de kapanır** (destekleyen TV'lerde).
+
+Hiçbir uygulama silinmez, hepsi `GERI-AL.bat` ile geri alınır.
+
+Ardından **reklam engelleme** ayrıca sorulur. Kararsızsan **H** de; ayrıntısı aşağıda.
 
 ### 4. TV'de bitir
 
@@ -70,7 +83,7 @@ Adını yaz, şehrini seç. Hepsi bu. Sonra kutudan hata ayıklamayı kapatabili
 |---|---|
 | Kutuya bağlanılamadı | Kutu açık mı, bilgisayarla aynı ağda mı, IP doğru mu? Misafir ağı çalışmaz. |
 | Eşleştirme kodu istiyor | Geliştirici seçenekleri > **Kablosuz hata ayıklama** > **Cihazı eşleme koduyla eşle**. Betik kodu nereye yazacağını söyler. |
-| Ev tuşu eski ekranı açıyor | KUR.bat'ı yeniden çalıştır, ilk soruya **E** de. |
+| Ev tuşu eski ekranı açıyor | KUR.bat'ı yeniden çalıştır, **1**'i seç. |
 | Reklam engellemeden sonra internet yok | KUR.bat'ı yeniden çalıştır, o soruya **H** de. Ya da kutuda **Ayarlar > Ağ ve internet > Özel DNS > Otomatik**. |
 
 Çözülmezse [sorun bildir](../../issues). Paket klasöründeki `ana-ekran-rapor.txt` işe yarar: kutunun modeli, Android sürümü ve kurulum

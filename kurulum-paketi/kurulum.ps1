@@ -9,13 +9,14 @@
 #   -EskiAnaEkraniKapat   Google TV ana ekranını kapatır (silmez)
 #   -GereksizleriKapat    TV'de işe yaramayan sistem paketlerini kapatır (silmez)
 #   -Hizlandir            Animasyonları kısaltır, bazı yayın uygulamalarını arka planda kısıtlar, konumu ve sürekli taramayı kapatır
+#   -TvyiKapat            Kutu kapanınca HDMI üzerinden TV'yi de kapatır
 #   -ReklamEngelle        Kutunun DNS'ini AdGuard yapar (modeme dokunmaz). Yazılmazsa daha önce bu betikle açılmışsa kapatılır
 #
 # Hiçbir uygulama silinmez. Değişen ayarların eski değerleri geri-al-<adres>.json dosyasına yazılır.
 param(
     [Parameter(Mandatory = $true)][string]$Ip,
     [switch]$Kuru, [switch]$Dogrula, [switch]$GeriAl,
-    [switch]$EskiAnaEkraniKapat, [switch]$GereksizleriKapat, [switch]$Hizlandir, [switch]$ReklamEngelle,
+    [switch]$EskiAnaEkraniKapat, [switch]$GereksizleriKapat, [switch]$Hizlandir, [switch]$TvyiKapat, [switch]$ReklamEngelle,
     [switch]$Zorla   # TV olmayan cihazda da kur (deneme için)
 )
 $ErrorActionPreference = "Continue"
@@ -349,10 +350,14 @@ if ($Hizlandir) {
         KonumYaz $false "Konum kapatıldı (hava durumu seçilen şehre göre çalışır)"
     }
 }
+if ($TvyiKapat) {
+    Write-Host "`n[6] Kutu kapanınca TV de kapansın"
+    Degistir "global/hdmi_control_send_standby_on_sleep" "to_tv" "Kutu kapanınca TV'ye kapanma komutu gidecek"
+}
 $dnsAdi = Sh "settings get global private_dns_specifier"
 $dnsKipi = Sh "settings get global private_dns_mode"
 if ($ReklamEngelle) {
-    Write-Host "`n[6] Reklam engelleme (AdGuard DNS, yalnızca bu kutuda)"
+    Write-Host "`n[7] Reklam engelleme (AdGuard DNS, yalnızca bu kutuda)"
     if ($dnsKipi -eq "hostname" -and $dnsAdi -eq $reklamDns) { Write-Host "  · Zaten açık" }
     elseif ($dnsKipi -eq "hostname") { Write-Host "  · Kutuda başka bir özel DNS seçili ($dnsAdi); ona dokunulmadı" -ForegroundColor Yellow }
     elseif ($Kuru) { Write-Host "  [yapılacak] Özel DNS = $reklamDns; internet gelmezse kendiliğinden geri alınır" }
@@ -373,12 +378,12 @@ if ($ReklamEngelle) {
         }
     }
 } elseif ($kayit.reklam) {
-    Write-Host "`n[6] Reklam engelleme kapatılıyor"
+    Write-Host "`n[7] Reklam engelleme kapatılıyor"
     if ($dnsAdi -eq $reklamDns) { ReklamKapat } elseif (-not $Kuru) { $kayit.reklam = $false; Kaydet }
 }
 if ($Kuru) { Write-Host "`nHiçbir şey değiştirilmedi."; Bitir 0 }
 Sh "am start -n $ev" | Out-Null
-if ((EvKim) -notmatch [regex]::Escape($pkt)) { Write-Host "  ! Ev tuşu hâlâ eski ana ekranı açıyor. KUR.bat'ı yeniden çalıştırıp o soruya E deyin." -ForegroundColor Yellow; $script:hata++ }
+if ((EvKim) -notmatch [regex]::Escape($pkt)) { Write-Host "  ! Ev tuşu hâlâ eski ana ekranı açıyor. KUR.bat'ı yeniden çalıştırıp 1'i (önerilen) seçin." -ForegroundColor Yellow; $script:hata++ }
 Write-Host ""
 if ($script:hata -eq 0) { Write-Host "Kurulum tamam. TV'de adınızı ve şehrinizi seçin." -ForegroundColor Green }
 else { Write-Host "Kurulum $($script:hata) uyarıyla bitti; '!' satırlarına bakın." -ForegroundColor Yellow }
