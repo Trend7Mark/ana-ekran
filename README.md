@@ -3,6 +3,7 @@
 Google TV ve Android TV kutuları için Türkçe, sade bir ana ekran. Reklam ve öneri şeridi yok.
 
 > **Deneme sürümü.** Yalnızca Skyworth 4K Google TV Box'ta kullanılıyor. Başka markalarda henüz denenmedi.
+> 1.0.520455 sürümü ve kurulum betiği bilgisayarda benzetimle sınandı, gerçek bir kutuda ilk kez denenecek.
 
 ![Şehir seçimi](resimler/ilk-acilis-sehir.png)
 
@@ -27,8 +28,12 @@ Telefon, tablet ve Android TV olmayan kutularda kurulum kendiliğinden durur, hi
 
 ### 1. Paketi indir
 
-[Sürümler](../../releases) sayfasından `AnaEkran-Kurulum.zip` dosyasını indir. Sağ tıkla, **Tümünü ayıkla** de.
-Sayfa boşsa henüz sürüm yayımlanmamıştır.
+**[AnaEkran-Kurulum.zip dosyasını indir](https://github.com/Trend7Mark/ana-ekran/raw/main/indir/AnaEkran-Kurulum.zip)** (sürüm 1.0.520455).
+Sonra sağ tıkla, **Tümünü ayıkla** de. Yeşil **Code > Download ZIP** düğmesi kurulum için değildir.
+
+Windows indirirken ya da KUR.bat'ı açarken uyarabilir, çünkü paket tanınmış bir yayıncının imzasını taşımaz. Dosyayı bu sayfadan indirdiysen
+**Ek bilgi > Yine de çalıştır** diyebilirsin. Emin olmak istersen dosyanın SHA-256 değeri:
+`233e0900cdd78325d86644c2840d863a8a1b2e5e438e543ce60e9c4512c0a589`
 
 ### 2. Kutuyu hazırla
 

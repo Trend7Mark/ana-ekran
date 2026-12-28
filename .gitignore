@@ -4,6 +4,7 @@
 *.apk
 *.idsig
 *.zip
+!indir/AnaEkran-Kurulum.zip
 kurulum-paketi/geri-al-*.json
 kurulum-paketi/ana-ekran-rapor.txt
 kurulum-paketi/platform-tools*
