@@ -83,6 +83,7 @@ public class MainActivity extends Activity {
     /** Ana ekran düzenini değiştirir. Aynı pakette tek HOME açık kalsın diye diğeri kapatılır (Android 14 tercihi böyle değişiyor). */
     static void setRihtim(Context c, boolean on) {
         PackageManager pm = c.getPackageManager();
+        EskiEv.durum(c, EskiEv.class, PackageManager.COMPONENT_ENABLED_STATE_DEFAULT); // eski ana ekrandan dönüldü
         // Önce açılacak olanı aç, sonra diğerini kapat: arada hiç ana ekransız an kalmasın
         if (on) {
             pm.setComponentEnabledSetting(new android.content.ComponentName(c, RihtimActivity.class),

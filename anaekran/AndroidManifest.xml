@@ -30,6 +30,10 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
         <package android:name="com.google.android.apps.mediashell" />
         <package android:name="com.google.android.youtube.tv" />
         <package android:name="com.google.android.apps.tv.launcherx" />
@@ -90,6 +94,19 @@
             </intent-filter>
         </activity>
 
+        <!-- Eski ana ekrana dönülünce açılır: uygulama listesinden "Ana Ekran" ile geri gelmek için -->
+        <activity
+            android:name=".EskiEv"
+            android:enabled="false"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:screenOrientation="landscape"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|uiMode|density|smallestScreenSize|locale|fontScale|layoutDirection">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity>
         <!-- Yeni kurulumda bir kez: ad ve şehir -->
         <activity
             android:name=".IlkAcilis"

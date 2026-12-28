@@ -3,7 +3,7 @@
 Google TV ve Android TV kutuları için Türkçe, sade bir ana ekran. Reklam ve öneri şeridi yok.
 
 > **Deneme sürümü.** Yalnızca Skyworth 4K Google TV Box'ta kullanılıyor. Başka markalarda henüz denenmedi.
-> 1.0.520455 sürümü ve kurulum betiği bilgisayarda benzetimle sınandı, gerçek bir kutuda ilk kez denenecek.
+> 1.0.521237 sürümünün kurulumu ve geri alınması sanal bir Android cihazda baştan sona denendi, başka marka bir kutuda henüz denenmedi.
 
 ![Şehir seçimi](resimler/ilk-acilis-sehir.png)
 
@@ -28,7 +28,7 @@ Telefon, tablet ve Android TV olmayan kutularda kurulum kendiliğinden durur, hi
 
 ### 1. Paketi indir
 
-**[AnaEkran-Kurulum.zip dosyasını indir](https://github.com/Trend7Mark/ana-ekran/raw/main/indir/AnaEkran-Kurulum.zip)** (sürüm 1.0.520455).
+**[AnaEkran-Kurulum.zip dosyasını indir](https://github.com/Trend7Mark/ana-ekran/raw/main/indir/AnaEkran-Kurulum.zip)** (sürüm 1.0.521237).
 Sonra sağ tıkla, **Tümünü ayıkla** de. Yeşil **Code > Download ZIP** düğmesi kurulum için değildir.
 
 Windows indirirken ya da KUR.bat'ı açarken uyarabilir, çünkü paket tanınmış bir yayıncının imzasını taşımaz. Dosyayı bu sayfadan indirdiysen
@@ -96,7 +96,9 @@ adımları vardır; adın, izlediklerin ve IP adresin yazılmaz. **Herkese açı
 
 ## Geri alma
 
-**GERI-AL.bat**'a çift tıkla. Kurulumu yaptığın bilgisayarda ve aynı klasörde çalıştır; eski ayarların kaydı oradadır.
+Yalnızca eski ana ekrana dönmek için bilgisayar gerekmez: Ana Ekran › Ayarlar › Ana ekran › **Eski ana ekrana dön**.
+
+Her şeyi geri almak için **GERI-AL.bat**'a çift tıkla. Kurulumu yaptığın bilgisayarda ve aynı klasörde çalıştır; eski ayarların kaydı oradadır.
 Eski ana ekran ve ayarlar geri gelir, Ana Ekran kaldırılır.
 
 ## Gizlilik

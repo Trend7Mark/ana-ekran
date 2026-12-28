@@ -72,6 +72,9 @@ SORUN OLURSA
   Android sürümü ve kurulum adımları vardır; adın, izlediklerin ve IP adresin yazılmaz.
 
 GERİ ALMA
+  Yalnızca eski ana ekrana dönmek için bilgisayar gerekmez: Ana Ekran > Ayarlar > Ana ekran >
+  "Eski ana ekrana dön". Ana Ekran silinmez, kurulumda değişen öbür ayarlar da öyle kalır.
+  Her şeyi geri almak için:
   GERI-AL.bat'a çift tıkla. Kurulumu yaptığın bilgisayarda ve aynı klasörde çalıştır:
   eski ayarların kaydı (geri-al-....json) o klasördedir, silme.
 

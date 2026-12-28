@@ -59,7 +59,7 @@ final class LogoTiles {
         cache.remove(pkg);
     }
 
-    /** Geniş afiş yerine kare simge veren uygulama (ör. İnat BOX): karta gerilirse logo yayılır. */
+    /** Geniş afiş yerine kare simge veren uygulama: karta gerilirse logo yayılır. */
     private static boolean isSquare(android.graphics.drawable.Drawable d) {
         if (d instanceof android.graphics.drawable.AdaptiveIconDrawable) return true;
         int w = d.getIntrinsicWidth(), h = d.getIntrinsicHeight();

@@ -94,7 +94,8 @@ $pkt = "com.anaekran.tv"
 $ev = "$pkt/.RihtimActivity"
 $dinleyici = "$pkt/$pkt.MediaListener"
 $tus = "$pkt/$pkt.TvKeyService"
-$eskiEv = "com.google.android.apps.tv.launcherx"
+# Google'ın ana ekranları: Google TV ve eski Android TV. Başka markanın kendi ana ekranı kapatılmaz (kutunun başka işlerini de yapıyor olabilir)
+$eskiEvler = @("com.google.android.apps.tv.launcherx", "com.google.android.tvlauncher")
 $kapat = @(
     "com.google.android.syncadapters.calendar", "com.android.adservices.api",
     "com.android.ondevicepersonalization.services", "com.android.federatedcompute.services",
@@ -117,7 +118,8 @@ $reklamDns = "dns.adguard-dns.com"
 
 $script:hata = 0
 function Sh([string]$cmd) {
-    $o = (& adb -s $tv shell $cmd 2>&1 | ForEach-Object { "$_" } | Out-String).Trim()
+    # Boş hata satırı PowerShell'de tür adına dönüşüyor; asıl iletiyi gizlemesin
+    $o = (& adb -s $tv shell $cmd 2>&1 | ForEach-Object { "$_" } | Where-Object { $_ -ne "System.Management.Automation.RemoteException" } | Out-String).Trim()
     if ($o -match "^error: (device offline|device '.*' not found|no devices)|^adb(\.exe)?: device") {
         Write-Host "Kutuyla bağlantı koptu. Kutu açık ve aynı ağda mı? Betiği yeniden çalıştırabilirsiniz." -ForegroundColor Red
         Bitir 2
@@ -127,6 +129,7 @@ function Sh([string]$cmd) {
 function Yap([string]$ne, [string]$cmd) {
     if ($Kuru) { Write-Host "  [yapılacak] $ne"; return }
     $o = Sh $cmd
+    if ($o -match "Unknown permission") { Write-Host "  · $($ne): bu kutuda yok, atlandı"; return }
     if ($o -match "Exception|Error|Failure|not found|Unknown") { Write-Host "  ! $ne -> $(($o -split "`n")[0])" -ForegroundColor Yellow; $script:hata++ }
     else { Write-Host "  + $ne" }
 }
@@ -242,6 +245,8 @@ if ($GeriAl) {
     foreach ($a in $k.ayarlar.PSObject.Properties) { EskiyeDon $a.Name $a.Value }
     foreach ($p in @($k.kisitlanan)) { if ($p -and (Var $p)) { Yap "$p arka planda yeniden serbest" "cmd appops set $p RUN_ANY_IN_BACKGROUND default" } }
     if ($k.konumKapatildi) { KonumYaz $true "Konum yeniden açıldı" }
+    # Sonraki kurulum o günkü ayarları yeniden kaydetsin; bu kayıt yine de silinmez
+    if (-not $Kuru -and $script:hata -eq 0) { Move-Item -LiteralPath $kayitYolu (Join-Path $root "geri-alindi-$kimlik.json") -Force }
     if ($script:hata -eq 0) { Write-Host "Geri alma tamam." -ForegroundColor Green } else { Write-Host "Geri alma $($script:hata) uyarıyla bitti." -ForegroundColor Yellow }
     Bitir $script:hata
 }
@@ -326,10 +331,10 @@ Yap "Ana Ekran seçildi" "cmd package set-home-activity --user 0 $ev"
 if ($EskiAnaEkraniKapat) {
     if ($Kuru) { Write-Host "  [yapılacak] Google TV ana ekranı kapatılacak (silinmez)" }
     elseif ((EvKim) -match [regex]::Escape($pkt)) {
-        KapatPaket $eskiEv
+        foreach ($p in $eskiEvler) { KapatPaket $p }
         if ((EvKim) -notmatch [regex]::Escape($pkt)) {
             Write-Host "  ! Ana ekran beklenen gibi değil; Google TV ana ekranı geri açılıyor." -ForegroundColor Red
-            Sh "pm enable $eskiEv" | Out-Null; $script:hata++
+            foreach ($p in $eskiEvler) { if (Var $p) { Sh "pm enable $p" | Out-Null } }; $script:hata++
         }
     } else { Write-Host "  ! Ana Ekran varsayılan olamadı; Google TV ana ekranı açık bırakıldı." -ForegroundColor Yellow; $script:hata++ }
 }

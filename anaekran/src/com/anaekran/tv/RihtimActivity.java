@@ -73,6 +73,11 @@ public class RihtimActivity extends MainActivity {
     final List<App> dockApps = new ArrayList<>();
     App focus;
     String dockSig = "";
+    /** Ayarlar › Görünüm: yazı katsayısı (1 = bugünkü boy), üst şeridinki daha az büyür (sığsın), arka plan görseli. */
+    float yz = 1f, yzUst = 1f;
+    int arkaMod;
+    String gorunum;
+    LinearLayout srcL, topL, topR;
     boolean idle;
     ValueAnimator zoom;
     static final long IDLE_MS = 2 * 60_000L;
@@ -86,6 +91,10 @@ public class RihtimActivity extends MainActivity {
         FrameLayout root = (FrameLayout) main.getParent();
         layer = new FrameLayout(this);
         layer.setBackgroundColor(0xFF000000);
+        gorunum = Ayar.gorunum(this);
+        yz = Ayar.yaziKat(this);
+        yzUst = 1f + (yz - 1f) * 0.6f;
+        arkaMod = Ayar.arka(this);
         root.addView(layer, root.indexOfChild(main) + 1, new FrameLayout.LayoutParams(M, M));
         build();
         rebuildDock(true);
@@ -111,6 +120,7 @@ public class RihtimActivity extends MainActivity {
             }
         };
         hero.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        if (arkaMod == Ayar.ARKA_KARARTILMIS) hero.setColorFilter(KARART);
         arka.addView(hero, new FrameLayout.LayoutParams(M, M));
         eski = new ImageView(this);
         eski.setScaleType(ImageView.ScaleType.FIT_XY);
@@ -131,27 +141,27 @@ public class RihtimActivity extends MainActivity {
         layer.addView(ui, new FrameLayout.LayoutParams(M, M));
 
         // Üst şerit
-        LinearLayout topL = hbox();
+        topL = hbox();
         String nm = Ayar.name(this).trim();
         TextView av = tv(basHarf(nm), 21, 0xFF2A1A00, 800);
         av.setGravity(Gravity.CENTER);
         av.setBackground(solid(0xFFF2B233, 0, 0, px(12)));
         av.setVisibility(nm.isEmpty() ? View.GONE : View.VISIBLE);
         topL.addView(av, ll(px(46), px(46), 0, px(16)));
-        hello = tv("", 26, 0xFFFFFFFF, 600);
+        hello = tv("", 26 * yzUst, 0xFFFFFFFF, 600);
         topL.addView(hello, ll(W, W, 0, px(10)));
-        dateT = tv("", 22, 0xA6FFFFFF, 400);
+        dateT = tv("", 22 * yzUst, 0xA6FFFFFF, 400);
         topL.addView(dateT, ll(W, W, 0, 0));
         ui.addView(topL, fl(W, px(64), px(96), px(44)));
-        LinearLayout topR = hbox();
+        topR = hbox();
         surumV = surumDugmesi();
         topR.addView(surumV, ll(W, px(40), 0, px(33)));
         netDotV = new View(this);
         topR.addView(netDotV, ll(px(11), px(11), 0, px(10)));
-        netT = tv("", 24, 0xD9FFFFFF, 400);
+        netT = tv("", 24 * yzUst, 0xD9FFFFFF, 400);
         topR.addView(netT, ll(W, W, 0, px(32)));
         // Hava durumu: Gece temasındaki gibi seçilebilir; OK ile 3 günlük tahmin açılır/kapanır
-        wxT = tv("", 24, 0xD9FFFFFF, 400);
+        wxT = tv("", 24 * yzUst, 0xD9FFFFFF, 400);
         wxT.setPadding(px(18), px(8), px(18), px(8));
         wxT.setFocusable(true);
         id(wxT);
@@ -161,7 +171,7 @@ public class RihtimActivity extends MainActivity {
         wxT.setBackground(wxBg);
         wxT.setOnClickListener(v -> toggleForecast());
         topR.addView(wxT, ll(W, W, 0, px(20)));
-        clockT = tv("", 46, 0xFFFFFFFF, 300);
+        clockT = tv("", 46 * yzUst, 0xFFFFFFFF, 300);
         topR.addView(clockT, ll(W, W, 0, 0));
         FrameLayout.LayoutParams trl = new FrameLayout.LayoutParams(W, px(64), Gravity.TOP | Gravity.END);
         trl.topMargin = px(44);
@@ -169,34 +179,34 @@ public class RihtimActivity extends MainActivity {
         ui.addView(topR, trl);
 
         // İçerik
-        LinearLayout src = hbox();
+        LinearLayout src = srcL = hbox();
         srcIcon = new ImageView(this);
         srcIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        src.addView(srcIcon, ll(px(40), px(40), 0, px(14)));
-        srcT = tv("", 22, 0xFFFFFFFF, 700);
+        src.addView(srcIcon, ll(px(40 * yz), px(40 * yz), 0, px(14)));
+        srcT = tv("", 22 * yz, 0xFFFFFFFF, 700);
         srcT.setLetterSpacing(0.14f);
         src.addView(srcT, ll(W, W, 0, 0));
-        ui.addView(src, fl(W, px(40), px(100), px(300)));
-        titleT = tv("", 88, 0xFFFFFFFF, 800);
+        ui.addView(src, fl(W, px(40 * yz), px(100), srcUst()));
+        titleT = tv("", 88 * yz, 0xFFFFFFFF, 800);
         titleT.setSingleLine(false);
         titleT.setMaxLines(2);
         titleT.setLineSpacing(0, 0.98f);
         titleT.setLetterSpacing(-0.015f);
-        ui.addView(titleT, fl(px(1000), W, px(100), px(352)));
-        metaT = tv("", 26, 0xE6FFFFFF, 400);
-        ui.addView(metaT, fl(px(1000), W, px(104), px(566)));
+        ui.addView(titleT, fl(px(1000), W, px(100), baslikUst()));
+        metaT = tv("", 26 * yz, 0xE6FFFFFF, 400);
+        ui.addView(metaT, fl(px(1000 * yz), W, px(104), px(566)));
         pbBg = new View(this);
         pbBg.setBackground(solid(0x38FFFFFF, 0, 0, px(3)));
         ui.addView(pbBg, fl(px(520), px(6), px(104), px(616)));
         pbFill = new View(this);
         pbFill.setBackground(solid(0xFFFFFFFF, 0, 0, px(3)));
         ui.addView(pbFill, fl(px(80), px(6), px(104), px(616)));
-        siradaT = tv("", 24, 0xA6FFFFFF, 400);
+        siradaT = tv("", 24 * yz, 0xA6FFFFFF, 400);
         siradaT.setVisibility(View.GONE);
-        ui.addView(siradaT, fl(px(1000), W, px(104), px(636)));
+        ui.addView(siradaT, fl(px(1000 * yz), W, px(104), px(636)));
         cta = hbox();
         cta.setClipChildren(false);
-        ui.addView(cta, fl(W, px(64), px(100), px(650)));
+        ui.addView(cta, fl(W, px(64 * yz), px(100), px(650)));
 
         // Kanal şeridi (yalnızca kanal uygulamalarında)
         strip = hbox();
@@ -219,17 +229,17 @@ public class RihtimActivity extends MainActivity {
         rd.topMargin = px(880);
         rd.rightMargin = px(26);
         ui.addView(rowDots, rd);
-        labelT = tv("", 23, 0xFFFFFFFF, 600); // Apple TV gibi: ad simgenin altında, çerçevesiz
+        labelT = tv("", 23 * yz, 0xFFFFFFFF, 600); // Apple TV gibi: ad simgenin altında, çerçevesiz
         labelT.setShadowLayer(px(6), 0, px(2), 0x99000000);
         labelT.setElevation(px(40));
         labelT.setOutlineProvider(null);
         labelT.setSingleLine(true);
         labelT.setMaxWidth(px(560));
         labelT.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        devamT = tv("Devam et", 26, 0xFFFFFFFF, 700);
+        devamT = tv("Devam et", 26 * yz, 0xFFFFFFFF, 700);
         devamT.setShadowLayer(px(8), 0, px(2), 0xCC000000);
         devamT.setAlpha(0f);
-        ui.addView(devamT, fl(W, W, px(100), px(750)));
+        ui.addView(devamT, fl(W, W, px(100), px(devamUst())));
         ui.addView(labelT, fl(W, W, 0, 0));
 
         // Boşta görünümü
@@ -487,6 +497,7 @@ public class RihtimActivity extends MainActivity {
     /** Yarım kalanlar: her uygulamanın son izleneni + geçmiş kaydı; en yeni önce, en çok bir sıra. Gizli uygulamalar atlanır. */
     List<Watched> devamListe(List<App> apps) {
         List<Watched> all = new ArrayList<>(), out = new ArrayList<>();
+        if (!Ayar.on(this, Ayar.DEVAM_SIRA)) return out;
         java.util.Set<String> var = new java.util.HashSet<>(), pk = new java.util.HashSet<>();
         for (App a : apps) pk.add(a.pkg);
         for (String p : MediaListener.TRACKED) {
@@ -517,7 +528,7 @@ public class RihtimActivity extends MainActivity {
 
     /** Ortak listeyi arka planda okur. Bu arada tuşa basıldıysa sıra değişmez (odak kaçmasın); yeni liste sonraki dönüşte görünür. */
     void ortakIste() {
-        if (!OrtakListe.izinVar(this)) {
+        if (!OrtakListe.izinVar(this) || !Ayar.on(this, Ayar.DEVAM_SIRA)) {
             ortak = new ArrayList<>();
             return;
         }
@@ -592,8 +603,10 @@ public class RihtimActivity extends MainActivity {
     void ekSiralar() {
         ekKuruldu = true;
         while (cells.size() % COLS != 0) cells.add(null);
-        if (!devam.isEmpty()) devamKur();
-        for (App x : dockApps0) if (TVPLUS.equals(x.pkg)) kanalKur(x);
+        boolean tvUstte = Ayar.ust(this) == 1;
+        if (!tvUstte && !devam.isEmpty()) devamKur();
+        if (Ayar.on(this, Ayar.TV_SIRA)) for (App x : dockApps0) if (TVPLUS.equals(x.pkg)) kanalKur(x);
+        if (tvUstte && !devam.isEmpty()) devamKur();
     }
 
     /** Yalnızca "Kanallar" sırasında ve TV+'ta (D-Smart adresi yok); logosu olmayanın adı yazılır. */
@@ -925,9 +938,9 @@ public class RihtimActivity extends MainActivity {
         m.goster(Baslik.kisa(w.title), a.label + (rem.isEmpty() ? "" : " · " + rem), k, k.face);
     }
 
-    /** Uzun başlık: iki satıra sığana kadar küçülür (en az 52), kısa başlık 88 kalır. */
+    /** Uzun başlık: iki satıra sığana kadar küçülür (en az 52), kısa başlık 88 (büyük yazıda daha iri) kalır. */
     void baslikSigdir() {
-        for (int b = 88; b >= 52; b -= 4) {
+        for (float b = 88 * yz; b >= 52; b -= 4) {
             titleT.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, px(b));
             CharSequence s = titleT.getText();
             if (android.text.StaticLayout.Builder.obtain(s, 0, s.length(), titleT.getPaint(), px(1000)).build().getLineCount() <= 2) return;
@@ -1202,7 +1215,7 @@ public class RihtimActivity extends MainActivity {
     };
 
     TextView button(String text, boolean primary, Runnable click) {
-        TextView b = tv(text, 26, primary ? 0xFF000000 : 0xFFFFFFFF, 600);
+        TextView b = tv(text, 26 * yz, primary ? 0xFF000000 : 0xFFFFFFFF, 600);
         b.setGravity(Gravity.CENTER);
         b.setPadding(px(30), 0, px(30), 0);
         GradientDrawable n = primary ? solid(0xFFFFFFFF, 0, 0, px(32)) : solid(0x29FFFFFF, 0x2EFFFFFF, 1, px(32));
@@ -1213,7 +1226,7 @@ public class RihtimActivity extends MainActivity {
     }
 
     void addCta(TextView b) {
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(W, px(64));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(W, px(64 * yz));
         lp.rightMargin = px(16);
         cta.addView(b, lp);
     }
@@ -1224,10 +1237,12 @@ public class RihtimActivity extends MainActivity {
         if (hero.getVisibility() == View.VISIBLE && hero.getDrawable() instanceof android.graphics.drawable.BitmapDrawable) {
             // Aynı resim: kopyalamadan kullan
             eski.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            if (arkaMod == Ayar.ARKA_KARARTILMIS) eski.setColorFilter(KARART);
             eskiGoster(((android.graphics.drawable.BitmapDrawable) hero.getDrawable()).getBitmap());
             return;
         }
         eski.setScaleType(ImageView.ScaleType.FIT_XY);
+        eski.clearColorFilter(); // çizilirken zaten karartıldı
         if (eskiBuf == null) eskiBuf = Bitmap.createBitmap(960, 540, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(eskiBuf);
         c.drawColor(0xFF000000);
@@ -1270,17 +1285,46 @@ public class RihtimActivity extends MainActivity {
     /** "Sırada: program · saat"; yalnızca kanallarda. */
     TextView siradaT;
 
+    /** Karartılmış arka plan: görselin yaklaşık %40'ı. */
+    static final android.graphics.PorterDuffColorFilter KARART =
+            new android.graphics.PorterDuffColorFilter(0xFF666666, android.graphics.PorterDuff.Mode.MULTIPLY);
+    static final int DUZ_ZEMIN = 0xFF0D0E12;
+
+    /** Büyük yazıda içerik daha yukarıdan başlar (normalde 300, 352 ve 750). */
+    int srcUst() { return px(300 - (yz - 1f) * 280); }
+    int baslikUst() { return srcUst() + px(52 * yz); }
+    float devamUst() { return 780 - 30 * yz; }
+
+    void ustBosluk(View v, int top) {
+        ((FrameLayout.LayoutParams) v.getLayoutParams()).topMargin = top;
+    }
+
     /** Başlığın altı: bilgi satırı, varsa ilerleme çubuğu, düğmeler. */
     void altYerlestir(int metaTop) {
         sonMetaTop = metaTop;
-        ((FrameLayout.LayoutParams) metaT.getLayoutParams()).topMargin = metaTop;
-        int pbTop = metaTop + px(50);
-        ((FrameLayout.LayoutParams) pbBg.getLayoutParams()).topMargin = pbTop;
-        ((FrameLayout.LayoutParams) pbFill.getLayoutParams()).topMargin = pbTop;
-        ((FrameLayout.LayoutParams) siradaT.getLayoutParams()).topMargin = pbTop + px(18);
-        ((FrameLayout.LayoutParams) cta.getLayoutParams()).topMargin = siradaT.getVisibility() == View.VISIBLE ? pbTop + px(75)
-                : pbBg.getVisibility() == View.VISIBLE ? pbTop + px(34) : metaTop + px(56);
+        int pbTop = metaTop + px(50 * yz);
+        int ctaTop = siradaT.getVisibility() == View.VISIBLE ? pbTop + px(75 * yz)
+                : pbBg.getVisibility() == View.VISIBLE ? pbTop + px(34) : metaTop + px(56 * yz);
+        // Büyük yazıda düğmeler sıranın adına değmesin: sığmazsa hepsi yukarı kayar
+        int kay = yz > 1f ? Math.max(0, ctaTop + px(64 * yz) - px(devamUst() - 30)) : 0;
+        ustBosluk(srcL, srcUst() - kay);
+        ustBosluk(titleT, baslikUst() - kay);
+        ustBosluk(metaT, metaTop - kay);
+        ustBosluk(pbBg, pbTop - kay);
+        ustBosluk(pbFill, pbTop - kay);
+        ustBosluk(siradaT, pbTop + px(18) - kay);
+        ustBosluk(cta, ctaTop - kay);
         metaT.requestLayout();
+    }
+
+    /** Ayarlar › Arka plan görseli: karartılmışta renkli zemin de kararır, kapalıda düz koyu zemin kalır. */
+    void arkaUygula() {
+        if (arkaMod == Ayar.ARKA_KARARTILMIS) liveBg.getBackground().mutate().setColorFilter(KARART);
+        if (arkaMod != Ayar.ARKA_KAPALI) return;
+        hero.setTag(null);
+        hero.setImageDrawable(null);
+        hero.setVisibility(View.GONE);
+        liveBg.setBackgroundColor(DUZ_ZEMIN);
     }
 
     /** Ekrandaki kanalın yayın akışı anahtarı; kanal görünmüyorsa null. */
@@ -1354,8 +1398,8 @@ public class RihtimActivity extends MainActivity {
 
     void ikonBoy(int w) {
         ViewGroup.LayoutParams p = srcIcon.getLayoutParams();
-        if (p.width == px(w)) return;
-        p.width = px(w);
+        if (p.width == px(w * yz)) return;
+        p.width = px(w * yz);
         srcIcon.setLayoutParams(p);
     }
 
@@ -1382,7 +1426,8 @@ public class RihtimActivity extends MainActivity {
         srcIcon.setImageDrawable(a.icon);
         String up = a.label.toUpperCase(TR);
         Watched w = it != null ? it : (YT.equals(a.pkg) || MediaListener.PRIME.equals(a.pkg)) ? lastWatched(a.pkg) : null;
-        int titleTop = px(352), metaTop;
+        int titleTop = baslikUst(), metaTop;
+        boolean gorsel = arkaMod != Ayar.ARKA_KAPALI;
         if (w != null) {
             if (w.ortak) liveBg.setBackground(parilti(cutout(a).glow)); // kapak yoksa ya da gelmezse boş siyah kalmasın
             else liveBg.setBackgroundColor(0xFF000000);
@@ -1399,7 +1444,8 @@ public class RihtimActivity extends MainActivity {
                 pbFill.setLayoutParams(pl);
             }
             hero.setVisibility(View.VISIBLE);
-            if (w.hasArt) loadFileInto(hero, new File(getFilesDir(), w.art), w.artTime);
+            if (!gorsel) hero.setImageDrawable(null);
+            else if (w.hasArt) loadFileInto(hero, new File(getFilesDir(), w.art), w.artTime);
             else if (w.id != null) loadInto(hero, "https://i.ytimg.com/vi/" + w.id + "/maxresdefault.jpg", "https://i.ytimg.com/vi/" + w.id + "/hq720.jpg", px(1920));
             else if (w.poster != null) loadInto(hero, w.poster, w.poster2, px(1920));
             else {
@@ -1444,7 +1490,7 @@ public class RihtimActivity extends MainActivity {
             if (gorunen != null) {
                 bigLogo.setImageDrawable(null);
                 hero.setVisibility(View.VISIBLE);
-                loadInto(hero, gorunen.buyuk, gorunen.img, px(1920));
+                if (gorsel) loadInto(hero, gorunen.buyuk, gorunen.img, px(1920));
                 Bitmap kl = kucukLogo(mainCh);
                 if (kl != null) {
                     srcIcon.setImageBitmap(kl);
@@ -1473,6 +1519,7 @@ public class RihtimActivity extends MainActivity {
             addCta(button("ⓘ  Uygulama bilgisi", false, () -> appInfo(a)));
             metaTop = titleTop + px(118);
         }
+        arkaUygula();
         int yeniDugme = cta.getChildCount() - eskiDugme;
         if (odakli >= 0 && yeniDugme > 0) cta.getChildAt(eskiDugme + Math.min(odakli, yeniDugme - 1)).requestFocus();
         cta.removeViews(0, eskiDugme);
@@ -1564,7 +1611,7 @@ public class RihtimActivity extends MainActivity {
                     vector = hd instanceof android.graphics.drawable.VectorDrawable;
                     int dw = vector ? 960 : hd.getIntrinsicWidth() > 0 ? hd.getIntrinsicWidth() : 320;
                     int dh = vector ? 540 : hd.getIntrinsicHeight() > 0 ? hd.getIntrinsicHeight() : 180;
-                    // Uyarlanır simge (İnat BOX): beyaz kartı değil yalnız öndeki logoyu, büyük çiz
+                    // Uyarlanır simge: beyaz kartı değil yalnız öndeki logoyu, büyük çiz
                     if (hd instanceof android.graphics.drawable.AdaptiveIconDrawable
                             && ((android.graphics.drawable.AdaptiveIconDrawable) hd).getForeground() != null) {
                         hd = ((android.graphics.drawable.AdaptiveIconDrawable) hd).getForeground();
@@ -1587,7 +1634,7 @@ public class RihtimActivity extends MainActivity {
                 } else if (isDark(corners)) opaque = keyDark(px, corners);
                 else opaque = keyOut(px, corners);
                 int[] box = trimBox(px, w, hh);
-                // İkinci kat: logo kendi düz renkli kartının içindeyse (ör. İnat BOX'un beyaz kartı) o kartı da ayıkla
+                // İkinci kat: logo kendi düz renkli kartının içindeyse o kartı da ayıkla
                 if (box != null) {
                     int ix = (box[2] - box[0]) / 8, iy = (box[3] - box[1]) / 8;
                     int[] in = {px[(box[1] + iy) * w + box[0] + ix], px[(box[1] + iy) * w + box[2] - ix],
@@ -1833,10 +1880,23 @@ public class RihtimActivity extends MainActivity {
         netT.setTextColor(bad ? 0xFFFF8A8C : 0xD9FFFFFF);
         netT.setVisibility(Ayar.on(this, "net") ? View.VISIBLE : View.GONE);
         netDotV.setVisibility(netT.getVisibility());
+        ustSigdir();
         if (idleClock != null && timeTv != null) {
             idleClock.setText(timeTv.getText());
             idleSub.setText(dateT.getText().toString().replace("· ", "") + "  ·  " + wxT.getText().toString().replace("  ›", ""));
         }
+    }
+
+    /** Büyük yazıda üst şeridin iki yanı çakışacaksa tarih gizlenir. */
+    void ustSigdir() {
+        if (yz == 1f) return;
+        dateT.setVisibility(View.VISIBLE);
+        int o = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
+        topL.measure(o, o);
+        topR.measure(o, o);
+        if (topL.getMeasuredWidth() + topR.getMeasuredWidth() > px(1728 - 40)) dateT.setVisibility(View.GONE);
+        topL.requestLayout();
+        topR.requestLayout();
     }
 
     final Runnable idleLoop = new Runnable() {
@@ -1889,6 +1949,10 @@ public class RihtimActivity extends MainActivity {
     protected void onResume() {
         super.onResume();
         if (layer == null) return;
+        if (!Ayar.gorunum(this).equals(gorunum)) { // ayarlardan görünüm ya da sıralar değişti
+            recreate();
+            return;
+        }
         if (idle) exitIdle();
         for (View t : tiles) if (t instanceof Tile) ((Tile) t).badge = lastWatched(((Tile) t).app.pkg) != null;
         devamTazele();

@@ -67,7 +67,7 @@ public class SettingsActivity extends Activity {
         }
     }
 
-    static final int KISISEL = 0, KORUYUCU = 1, ANA = 2, GORUNUM = 3, KUMANDA = 4, KILIT = 5, BAGLANTI = 6, BAKIM = 7, HAKKINDA = 8;
+    static final int KISISEL = 0, KORUYUCU = 1, UYKU = 2, ANA = 3, GORUNUM = 4, KUMANDA = 5, KILIT = 6, BAGLANTI = 7, BAKIM = 8, HAKKINDA = 9;
 
     float s = 1f;
     LinearLayout cats, rows;
@@ -76,8 +76,8 @@ public class SettingsActivity extends Activity {
     SaverView previewView;
     int current = -1;
     final List<View> catViews = new ArrayList<>();
-    final String[] catNames = {"Kişisel", "Ekran koruyucu", "Ana ekran", "Görünüm", "Kumanda", "Çocuk kilidi", "Bağlantı", "Bakım", "Hakkında"};
-    final int[] catIcons = {Icons.USER, Icons.MOON, Icons.HOME, Icons.DISPLAY, Icons.REMOTE, Icons.LOCK, Icons.WIFI, Icons.CHIP, Icons.INFO};
+    final String[] catNames = {"Kişisel", "Ekran koruyucu", "Uyku ve kapanma", "Ana ekran", "Görünüm", "Kumanda", "Çocuk kilidi", "Bağlantı", "Bakım", "Hakkında"};
+    final int[] catIcons = {Icons.USER, Icons.MOON, Icons.CLOCK, Icons.HOME, Icons.DISPLAY, Icons.REMOTE, Icons.LOCK, Icons.WIFI, Icons.CHIP, Icons.INFO};
 
     int px(float v) {
         return Math.round(v * s);
@@ -207,6 +207,14 @@ public class SettingsActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (eskiEvBekle) {
+            eskiEvBekle = false;
+            android.content.pm.ApplicationInfo e = EskiEv.bul(this);
+            if (e != null && e.enabled) {
+                EskiEv.don(this);
+                return;
+            }
+        }
         if (current >= 0) refresh(); // Android ayarlarından dönünce (ör. bildirim erişimi) değerler tazelensin
     }
 
@@ -262,7 +270,8 @@ public class SettingsActivity extends Activity {
                 if (Ayar.everywhere(this) && !Ayar.canWriteSystem(this))
                     return "Diğer uygulamalarda çalışması için kurulumda verilen bir izin gerekiyor; şimdilik yalnızca ana ekranda çalışır.";
                 return "Video oynarken ekran koruyucu açılmaz. Herhangi bir tuş kapatır.";
-            case ANA: return "Kartları taşımak ya da gizlemek için ana ekranda karta OK'u basılı tut.";
+            case UYKU: return "Bu ayarlar \"Ekran koruyucu\"dan buraya taşındı.";
+            case ANA: return (MainActivity.isRihtim(this) ? "Kapatılan sıra silinmez; açınca kanalların ve izlediklerin geri gelir. " : "") + "Kartları taşımak ya da gizlemek için ana ekranda karta OK'u basılı tut.";
             case KUMANDA:
                 return Kumanda.serviceOn(this) ? "OK ile tuşa başka uygulama ata. Tuşlar kilitli uygulamada PIN sorar."
                         : "Servis kapalı: tuşlar şimdilik kutunun kendi ayarıyla çalışıyor.";
@@ -285,13 +294,6 @@ public class SettingsActivity extends Activity {
                     ayar().edit().putInt("saverStyle", w).apply();
                 }), false));
                 l.add(new Row("Başlama süresi", () -> Ayar.minutesText(Ayar.minutes(this)), this::pickMinutes, false));
-                l.add(new Row("Uyku zamanlayıcısı", () -> Uyku.timerText(this), () -> pickTimer(this, this::refresh), false)
-                        .sub(Uyku.remainText(this) != null ? Uyku.remainText(this) + " · ana ekrandaki Ayarlar düğmesinden de kurulur"
-                                : "Ana ekrandaki Ayarlar düğmesinden de kurulur"));
-                l.add(new Row("Her gece kapat", () -> Uyku.nightText(Uyku.night(this)), this::pickNight, false)
-                        .sub("O saatte bir şey oynuyorsa 1 dk önce uyarır"));
-                l.add(new Row("Kapanmadan önce RAM'i boşalt", () -> Uyku.cleanFirst(this) ? "1" : "0",
-                        () -> ayar().edit().putBoolean("sleepClean", !Uyku.cleanFirst(this)).apply(), true));
                 l.add(new Row("Diğer uygulamalarda da çalışsın", () -> Ayar.everywhere(this) ? "1" : "0", () -> {
                     ayar().edit().putBoolean("saverEverywhere", !Ayar.everywhere(this)).commit();
                     applySystem();
@@ -300,7 +302,26 @@ public class SettingsActivity extends Activity {
                         () -> ayar().edit().putBoolean("saverClock", !Ayar.saverClock(this)).apply(), true));
                 l.add(new Row("Şimdi dene", () -> "", this::showPreview, false));
                 break;
+            case UYKU:
+                l.add(new Row("Uyku zamanlayıcısı", () -> Uyku.timerText(this), () -> pickTimer(this, this::refresh), false)
+                        .sub(Uyku.remainText(this) != null ? Uyku.remainText(this) + " · ana ekrandaki Ayarlar düğmesinden de kurulur"
+                                : "Ana ekrandaki Ayarlar düğmesinden de kurulur"));
+                l.add(new Row("Her gece kapat", () -> Uyku.nightText(Uyku.night(this)), this::pickNight, false)
+                        .sub("O saatte bir şey oynuyorsa 1 dk önce uyarır"));
+                l.add(new Row("Kapanmadan önce RAM'i boşalt", () -> Uyku.cleanFirst(this) ? "1" : "0",
+                        () -> ayar().edit().putBoolean("sleepClean", !Uyku.cleanFirst(this)).apply(), true));
+                break;
             case ANA: {
+                if (MainActivity.isRihtim(this)) {
+                    l.add(new Row("\"Devam et\" sırası", () -> Ayar.on(this, Ayar.DEVAM_SIRA) ? "1" : "0",
+                            () -> cevir(Ayar.DEVAM_SIRA), true).sub("YouTube ve Prime Video'da yarım kalanlar"));
+                    if (Kumanda.installed(this, MainActivity.TVPLUS)) { // TV+ yoksa kanal sırası da yok
+                        l.add(new Row("\"Şu an TV'de\" sırası", () -> Ayar.on(this, Ayar.TV_SIRA) ? "1" : "0",
+                                () -> cevir(Ayar.TV_SIRA), true).sub("TV+ kanallarında oynayan programlar"));
+                        l.add(new Row("Üstte hangisi olsun", () -> Ayar.UST[Ayar.ust(this)], () -> pick("Üstte hangisi olsun", Ayar.UST, Ayar.ust(this),
+                                w -> ayar().edit().putInt("siraUst", w).apply()), false));
+                    }
+                }
                 String boot = ayar().getString("bootApp", "");
                 l.add(new Row("Kutu açılınca başlat", () -> boot.isEmpty() || !Kumanda.installed(this, boot) ? "Kapalı" : Kumanda.label(this, boot),
                         this::pickBootApp, false).sub("Açılışta ana ekran yerine bu uygulama açılır · Geri ile ana ekrana dönülür"));
@@ -311,12 +332,18 @@ public class SettingsActivity extends Activity {
                     Toast.makeText(this, "Kartlar varsayılan sıraya döndü", Toast.LENGTH_SHORT).show();
                     refresh();
                 }, false));
-                l.add(new Row("Google TV ana ekranına dön", () -> "", this::stockHome, false));
+                l.add(new Row("Eski ana ekrana dön", () -> "", this::stockHome, false));
                 break;
             }
             case GORUNUM:
                 l.add(new Row("Tema", () -> MainActivity.isRihtim(this) ? RIHTIM_NAME : Tema.NAMES[Tema.selected(this)],
                         this::pickTheme, false).sub("Rıhtım: tam ekran görsel + altta uygulama çubuğu · diğerleri klasik ekran"));
+                if (MainActivity.isRihtim(this)) { // klasik ekranlar bu iki ayarı kullanmaz
+                    l.add(new Row("Yazı boyutu", () -> Ayar.YAZI[Ayar.yazi(this)], () -> pick("Yazı boyutu", Ayar.YAZI, Ayar.yazi(this),
+                            w -> ayar().edit().putInt("yaziBoyu", w).apply()), false).sub("Normal · Büyük · Çok büyük"));
+                    l.add(new Row("Arka plan görseli", () -> Ayar.ARKA[Ayar.arka(this)], () -> pick("Arka plan görseli", Ayar.ARKA, Ayar.arka(this),
+                            w -> ayar().edit().putInt("arkaGorsel", w).apply()), false).sub("Parlak · Karartılmış · Kapalı (düz koyu zemin)"));
+                }
                 toggle(l, "Hava uyarıları (MGM)", "warn");
                 toggle(l, "Selamlama (Günaydın" + (Ayar.name(this).isEmpty() ? "" : ", " + Ayar.name(this)) + ")", "greet");
                 toggle(l, "Bağlantı durumu", "net");
@@ -376,6 +403,7 @@ public class SettingsActivity extends Activity {
                     long[] st = SysInfo.storage();
                     return SysInfo.gb(st[0]) + " / " + SysInfo.gb(st[1]) + " GB dolu";
                 }, null, false));
+                l.add(new Row("Tüm ayarları sıfırla", () -> "", this::sifirlaSor, false).sub("Uygulamalar ve hesaplar silinmez"));
                 readCpu();
                 break;
             }
@@ -397,8 +425,58 @@ public class SettingsActivity extends Activity {
     }
 
     void toggle(List<Row> l, String label, String key) {
-        l.add(new Row(label, () -> Ayar.on(this, key) ? "1" : "0",
-                () -> ayar().edit().putBoolean(key, !Ayar.on(this, key)).apply(), true));
+        l.add(new Row(label, () -> Ayar.on(this, key) ? "1" : "0", () -> cevir(key), true));
+    }
+
+    void cevir(String key) {
+        ayar().edit().putBoolean(key, !Ayar.on(this, key)).apply();
+    }
+
+    /** Onay penceresi (taslak: ayar-sifirla.png); odak "Vazgeç"te açılır. */
+    void sifirlaSor() {
+        android.app.Dialog d = new android.app.Dialog(this, android.R.style.Theme_DeviceDefault_NoActionBar);
+        LinearLayout p = new LinearLayout(this);
+        p.setOrientation(LinearLayout.VERTICAL);
+        p.setPadding(px(40), px(40), px(40), px(34));
+        p.setBackground(rr(0xFF202127, 0, 0, px(28)));
+        p.addView(tv("Tüm ayarlar sıfırlansın mı?", 34, 0xFFFFFFFF, 700));
+        TextView m = tv("Ana Ekran'ın görünümü, kart sırası, kanallar, kumanda tuşları ve uyku ayarları ilk hâline döner.\n"
+                + "Adın, şehrin, izlediklerin ve çocuk kilidin korunur. Uygulamaların ve hesapların silinmez.", 23, 0xFFB4B5BD, 400);
+        m.setSingleLine(false);
+        m.setLineSpacing(px(7), 1f);
+        p.addView(m, lp(M, W, 0, px(12), 0, px(24)));
+        TextView vaz = sifirlaDugme("Vazgeç", d::dismiss);
+        p.addView(vaz, new LinearLayout.LayoutParams(M, px(70)));
+        p.addView(sifirlaDugme("Sıfırla", () -> {
+            d.dismiss();
+            sifirla();
+        }), new LinearLayout.LayoutParams(M, px(70)));
+        FrameLayout f = new FrameLayout(this);
+        f.addView(p, new FrameLayout.LayoutParams(px(800), W, Gravity.CENTER));
+        d.setContentView(f);
+        d.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0xB3000000));
+        d.show();
+        vaz.requestFocus();
+    }
+
+    TextView sifirlaDugme(String ad, Runnable is) {
+        TextView t = tv(ad, 27, 0xFFFFFFFF, 600);
+        t.setGravity(Gravity.CENTER_VERTICAL);
+        t.setPadding(px(26), 0, px(26), 0);
+        t.setFocusable(true);
+        t.setOnFocusChangeListener((v, g) -> {
+            t.setBackground(g ? rr(0xFFFFFFFF, 0, 0, px(14)) : null);
+            t.setTextColor(g ? 0xFF111114 : 0xFFFFFFFF);
+        });
+        t.setOnClickListener(v -> is.run());
+        return t;
+    }
+
+    void sifirla() {
+        Ayar.sifirla(this);
+        Toast.makeText(this, "Ayarlar ilk hâline döndü", Toast.LENGTH_SHORT).show();
+        if (MainActivity.isRihtim(this)) refresh();
+        else rihtimaGec(true); // ilk hâli Rıhtım
     }
 
     View rowView(Row r, int catId) {
@@ -574,37 +652,44 @@ public class SettingsActivity extends Activity {
             boolean rihtim = w == 0;
             if (!rihtim) ayar().edit().putInt("theme", w - 1).commit();
             if (rihtim != was) {
-                MainActivity.setRihtim(this, rihtim);
                 Toast.makeText(this, (rihtim ? RIHTIM_NAME : Tema.NAMES[w - 1]) + " açılıyor…", Toast.LENGTH_SHORT).show();
-                // Yeni ana ekranı aç (kısa bekleme: paket yöneticisi bileşen değişikliğini işlesin)
-                new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
-                    try {
-                        startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
-                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
-                    } catch (Exception ignored) {}
-                    finish();
-                }, 600);
+                rihtimaGec(rihtim);
             }
         });
     }
 
+    void rihtimaGec(boolean rihtim) {
+        MainActivity.setRihtim(this, rihtim);
+        // Yeni ana ekranı aç (kısa bekleme: paket yöneticisi bileşen değişikliğini işlesin)
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+            try {
+                startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+            } catch (Exception ignored) {}
+            finish();
+        }, 600);
+    }
+
+    /** Eski ana ekranın sayfası açıldı; "Etkinleştir"e basılıp dönülünce geçiş kendiliğinden tamamlanır. */
+    boolean eskiEvBekle;
+
     void stockHome() {
-        boolean enabled;
-        try {
-            enabled = getPackageManager().getApplicationInfo(MainActivity.STOCK_HOME_PKG, 0).enabled;
-        } catch (Exception e) {
-            enabled = false;
+        android.content.pm.ApplicationInfo e = EskiEv.bul(this);
+        AlertDialog.Builder b = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("Eski ana ekrana dön").setNegativeButton("Vazgeç", null);
+        if (e == null) {
+            b.setMessage("Kutuda başka ana ekran bulunamadı. Kurulumu yaptığın bilgisayarda GERI-AL.bat dosyasını çalıştır.").show();
+            return;
         }
-        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Google TV ana ekranı")
-                .setMessage(enabled
-                        ? "Google TV ana ekranı zaten açık. Bu ekranı yeniden ana ekran yapmak için onu kapatman gerekir."
-                        : "Geri dönmek için:\n\n1. Aşağıdaki düğmeye bas.\n2. Açılan sayfada \"Etkinleştir\"i seç.\n3. Kumandadan Ana ekran tuşuna bas."
-                                + "\n\nBu ekran silinmez, Uygulamalar listesinden \"Ana Ekran\" ile yine açılabilir.")
-                .setPositiveButton("Google TV sayfasını aç", (d, w) -> open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                        Uri.parse("package:" + MainActivity.STOCK_HOME_PKG))))
-                .setNegativeButton("Vazgeç", null)
-                .show();
+        String ad = String.valueOf(getPackageManager().getApplicationLabel(e));
+        String geri = "\n\nBu ekran silinmez. Uygulama listesinden \"Ana Ekran\"ı açarak geri gelebilirsin.";
+        if (e.enabled) b.setMessage("\"" + ad + "\" yeniden ana ekranın olacak." + geri)
+                .setPositiveButton("Dön", (d, w) -> EskiEv.don(this)).show();
+        else b.setMessage("Eski ana ekran (" + ad + ") kapalı. Dönmek için:\n\n1. Aşağıdaki düğmeye bas.\n2. Açılan sayfada \"Etkinleştir\"i seç.\n3. Kumandada Geri'ye bas." + geri)
+                .setPositiveButton("Sayfayı aç", (d, w) -> {
+                    eskiEvBekle = true;
+                    open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + e.packageName)));
+                }).show();
     }
 
     String lastSpeed() {

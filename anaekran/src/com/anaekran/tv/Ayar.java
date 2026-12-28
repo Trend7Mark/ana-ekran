@@ -51,6 +51,42 @@ final class Ayar {
     static boolean saverClock(Context c) { return p(c).getBoolean("saverClock", true); }
     static boolean on(Context c, String key) { return p(c).getBoolean(key, true); }
 
+    // Rıhtım'ın görünüm ayarları (28 Ara onayı); varsayılanlar bugüne kadarki görünüm
+    static final String DEVAM_SIRA = "siraDevam", TV_SIRA = "siraTv";
+    static final String[] YAZI = {"Normal", "Büyük", "Çok büyük"}, ARKA = {"Parlak", "Karartılmış", "Kapalı"}, UST = {"Devam et", "Şu an TV'de"};
+    private static final float[] YAZI_KAT = {1f, 1.18f, 1.36f};
+    static final int ARKA_KARARTILMIS = 1, ARKA_KAPALI = 2;
+    static int yazi(Context c) { return sec(c, "yaziBoyu", YAZI); }
+    static float yaziKat(Context c) { return YAZI_KAT[yazi(c)]; }
+    static int arka(Context c) { return sec(c, "arkaGorsel", ARKA); }
+    /** 0: "Devam et" üstte, 1: "Şu an TV'de" üstte. */
+    static int ust(Context c) { return sec(c, "siraUst", UST); }
+
+    private static int sec(Context c, String key, String[] l) {
+        return Math.max(0, Math.min(l.length - 1, p(c).getInt(key, 0)));
+    }
+
+    private static int sifirlama;
+
+    /** Ana ekran bununla kurulur; ayarlardan dönünce değiştiyse yeniden kurulur. */
+    static String gorunum(Context c) {
+        return yazi(c) + "|" + arka(c) + "|" + on(c, DEVAM_SIRA) + "|" + on(c, TV_SIRA) + "|" + ust(c) + "|" + sifirlama;
+    }
+
+    /** "Tüm ayarları sıfırla": yalnızca bunlar kalır (ad, şehir, çocuk kilidi). İzleme kayıtları başka dosyalarda. */
+    private static final java.util.Set<String> KALAN = new java.util.HashSet<>(java.util.Arrays.asList(KURULDU, "name", "city",
+            "lockOn", "lockPin", "lockPkgs", "lockMin", "lockSettings", "unlockUntil"));
+
+    static void sifirla(Context c) {
+        SharedPreferences.Editor e = p(c).edit();
+        for (String k : p(c).getAll().keySet()) if (!KALAN.contains(k)) e.remove(k);
+        e.commit();
+        // Aynı dosyada son açılan uygulama ve kanal kayıtları da var: onlar kalır
+        c.getSharedPreferences("anaekran", Context.MODE_PRIVATE).edit().remove("order").remove("hidden").remove("kanallar").commit();
+        sifirlama++;
+        applySystem(c);
+    }
+
     /** ad|son durum istasyonu|günlük tahmin|enlem|boylam; bilinmeyen şehirde İstanbul. */
     static String[] cityInfo(Context c) {
         String[] f = Cities.find(city(c));
